@@ -9,7 +9,6 @@ import {
   Lock,
   Bell,
   CreditCard,
-  Globe,
   Shield,
   Palette,
   Save,
@@ -47,11 +46,10 @@ export default function SettingsPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                    activeTab === tab.id
+                  className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${activeTab === tab.id
                       ? "bg-amber-500 text-black"
                       : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}

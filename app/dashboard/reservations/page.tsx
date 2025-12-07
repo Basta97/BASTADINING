@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   Calendar,
   Clock,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 
 interface Reservation {
-  id: string;
+  id: number;
   customerName: string;
   email: string;
   phone: string;
@@ -31,77 +32,44 @@ interface Reservation {
 
 export default function ReservationsPage() {
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const supabase = createClient();
 
-  const reservations: Reservation[] = [
-    {
-      id: "RES-001",
-      customerName: "John Smith",
-      email: "john.smith@email.com",
-      phone: "+1 (555) 123-4567",
-      date: "2024-01-20",
-      time: "19:00",
-      guests: 4,
-      table: "T-12",
-      status: "confirmed",
-      specialRequests: "Window seat preferred",
-    },
-    {
-      id: "RES-002",
-      customerName: "Sarah Johnson",
-      email: "sarah.j@email.com",
-      phone: "+1 (555) 234-5678",
-      date: "2024-01-20",
-      time: "20:00",
-      guests: 2,
-      table: "T-05",
-      status: "confirmed",
-    },
-    {
-      id: "RES-003",
-      customerName: "Michael Brown",
-      email: "m.brown@email.com",
-      phone: "+1 (555) 345-6789",
-      date: "2024-01-20",
-      time: "18:30",
-      guests: 6,
-      table: "T-20",
-      status: "pending",
-      specialRequests: "Birthday celebration, need cake",
-    },
-    {
-      id: "RES-004",
-      customerName: "Emily Davis",
-      email: "emily.davis@email.com",
-      phone: "+1 (555) 456-7890",
-      date: "2024-01-21",
-      time: "19:30",
-      guests: 3,
-      table: "T-08",
-      status: "confirmed",
-    },
-    {
-      id: "RES-005",
-      customerName: "David Wilson",
-      email: "d.wilson@email.com",
-      phone: "+1 (555) 567-8901",
-      date: "2024-01-19",
-      time: "20:00",
-      guests: 2,
-      table: "T-03",
-      status: "completed",
-    },
-    {
-      id: "RES-006",
-      customerName: "Lisa Anderson",
-      email: "l.anderson@email.com",
-      phone: "+1 (555) 678-9012",
-      date: "2024-01-20",
-      time: "21:00",
-      guests: 4,
-      table: "T-15",
-      status: "cancelled",
-    },
-  ];
+  useEffect(() => {
+    const fetchReservations = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("reservations")
+          .select("*")
+          .order("reservation_date", { ascending: false });
+
+        if (error) throw error;
+
+        if (data) {
+          const formattedReservations: Reservation[] = data.map((item: any) => ({
+            id: item.id,
+            customerName: item.full_name,
+            email: item.email,
+            phone: item.phone || "N/A",
+            date: item.reservation_date,
+            time: item.reservation_time,
+            guests: item.party_size,
+            table: "T-" + (item.id % 20 + 1), // Dummy table assignment Logic
+            status: item.status as "confirmed" | "pending" | "cancelled" | "completed",
+            specialRequests: "", // Schema doesn't have this yet, leaving blank
+          }));
+          setReservations(formattedReservations);
+        }
+      } catch (error) {
+        console.error("Error fetching reservations:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchReservations();
+  }, []);
 
   const statusFilters = [
     { id: "all", label: "All Reservations", count: reservations.length },
@@ -183,23 +151,21 @@ export default function ReservationsPage() {
 
       {/* Stats Cards */}
       <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Simplified stats card logic based on fetched data */}
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-950">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                Today&apos;s Reservations
+                Total Reservations
               </p>
               <p className="mt-2 text-3xl font-bold text-black dark:text-white">
-                24
+                {reservations.length}
               </p>
             </div>
             <div className="rounded-full bg-amber-500/10 p-3 text-amber-500">
               <Calendar size={24} />
             </div>
           </div>
-          <p className="mt-4 text-sm font-medium text-green-500">
-            +8 from yesterday
-          </p>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-950">
@@ -209,16 +175,13 @@ export default function ReservationsPage() {
                 Total Guests
               </p>
               <p className="mt-2 text-3xl font-bold text-black dark:text-white">
-                86
+                {reservations.reduce((acc, curr) => acc + curr.guests, 0)}
               </p>
             </div>
             <div className="rounded-full bg-blue-500/10 p-3 text-blue-500">
               <Users size={24} />
             </div>
           </div>
-          <p className="mt-4 text-sm font-medium text-green-500">
-            Peak hours: 7-9 PM
-          </p>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-950">
@@ -228,35 +191,29 @@ export default function ReservationsPage() {
                 Pending Approval
               </p>
               <p className="mt-2 text-3xl font-bold text-black dark:text-white">
-                3
+                {reservations.filter(r => r.status === 'pending').length}
               </p>
             </div>
             <div className="rounded-full bg-yellow-500/10 p-3 text-yellow-500">
               <AlertCircle size={24} />
             </div>
           </div>
-          <p className="mt-4 text-sm font-medium text-yellow-600 dark:text-yellow-400">
-            Requires action
-          </p>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-zinc-950">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                Occupancy Rate
+                Confirmed
               </p>
               <p className="mt-2 text-3xl font-bold text-black dark:text-white">
-                78%
+                {reservations.filter(r => r.status === 'confirmed').length}
               </p>
             </div>
             <div className="rounded-full bg-green-500/10 p-3 text-green-500">
               <CheckCircle size={24} />
             </div>
           </div>
-          <p className="mt-4 text-sm font-medium text-green-500">
-            Above target
-          </p>
         </div>
       </div>
 
@@ -267,11 +224,10 @@ export default function ReservationsPage() {
             <button
               key={filter.id}
               onClick={() => setSelectedStatus(filter.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                selectedStatus === filter.id
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedStatus === filter.id
                   ? "border-amber-500 bg-amber-500 text-black"
                   : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"
-              }`}
+                }`}
             >
               {filter.label} ({filter.count})
             </button>
@@ -417,7 +373,7 @@ export default function ReservationsPage() {
       </div>
 
       {/* Empty State */}
-      {filteredReservations.length === 0 && (
+      {filteredReservations.length === 0 && !isLoading && (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 py-16 dark:border-white/10 dark:bg-zinc-900">
           <div className="rounded-full bg-amber-500/10 p-4 text-amber-500">
             <Calendar size={32} />

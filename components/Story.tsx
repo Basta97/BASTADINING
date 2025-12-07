@@ -6,11 +6,11 @@ export function Story() {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
                     <div className="relative h-[400px] w-full overflow-hidden rounded-2xl lg:h-[600px]">
-                        <Image 
+                        <Image
                             src="https://images.unsplash.com/photo-1572252009286-268acec5ca0a?q=80&w=2070&auto=format&fit=crop"
                             alt="Chef cooking"
                             className="h-full w-full object-cover"
-                            
+
                             layout="fill"
                         />
                     </div>
@@ -22,7 +22,7 @@ export function Story() {
                             Founded in the heart of Cairo, LuxeDining brings the timeless flavors of Egypt to the modern table. We honor the rich culinary history of the Nile Valley, blending ancient recipes with contemporary elegance.
                         </p>
                         <p className="text-zinc-600 dark:text-zinc-400">
-                            Our executive chef, Ahmed Hassan, draws inspiration from his grandmother's kitchen in Luxor and his training in the finest restaurants of Europe. He believes that true Egyptian cuisine is a celebration of spices, fresh ingredients, and generous hospitality.
+                            Our executive chef, Ahmed Hassan, draws inspiration from his grandmother&apos;s kitchen in Luxor and his training in the finest restaurants of Europe. He believes that true Egyptian cuisine is a celebration of spices, fresh ingredients, and generous hospitality.
                         </p>
                         <p className="text-zinc-600 dark:text-zinc-400">
                             From the bustling streets of Khan el-Khalili to the serene banks of the Nile, every dish tells a story of our vibrant culture. We invite you to experience the warmth and richness of Egypt with us.

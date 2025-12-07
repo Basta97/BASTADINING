@@ -18,7 +18,7 @@ export default function CartPage() {
                     Your cart is empty
                 </h1>
                 <p className="mb-8 text-zinc-600 dark:text-zinc-400">
-                    Looks like you haven't added anything yet.
+                    Looks like you haven&apos;t added anything yet.
                 </p>
                 <Link
                     href="/#menu"
@@ -46,10 +46,11 @@ export default function CartPage() {
                                     className="flex gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900"
                                 >
                                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
-                                        <img
+                                        <Image
                                             src={item.image}
                                             alt={item.name}
-                                            className="h-full w-full object-cover"
+                                            className="object-cover"
+                                            fill
                                         />
                                     </div>
                                     <div className="flex flex-1 flex-col justify-between">

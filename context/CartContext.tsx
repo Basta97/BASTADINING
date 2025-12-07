@@ -35,6 +35,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 console.error("Failed to parse cart from local storage", e);
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Save to local storage whenever items change

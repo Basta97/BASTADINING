@@ -5,9 +5,32 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { createClient } from "@/lib/supabase/client";
+import { User } from "@supabase/supabase-js";
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const getUser = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      setUser(user);
+    };
+
+    getUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleMenuToggle = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -37,7 +60,7 @@ export function Navbar() {
         </Link>
         <div
           id="nav-links"
-          className="hidden md:flex items-center gap-8 bg-amber-50 rounded-2xl opacity-80 p-1"
+          className="hidden md:flex items-center gap-8"
         >
           <Link
             href="/"
@@ -64,12 +87,21 @@ export function Navbar() {
             cart
           </Link>
 
-          <Link
-            href="/auth"
-            className="rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition-colors hover:bg-zinc-200"
-          >
-            Sign In
-          </Link>
+          {user ? (
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-amber-500 px-5 py-2 text-sm font-medium text-black transition-colors hover:bg-amber-400"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/auth"
+              className="rounded-full bg-white px-5 py-2 text-sm font-medium text-black transition-colors hover:bg-zinc-200"
+            >
+              Sign In
+            </Link>
+          )}
           <ThemeToggle />
         </div>
         {/* Mobile Menu Button */}
@@ -119,13 +151,23 @@ export function Navbar() {
           >
             Cart
           </Link>
-          <Link
-            href="/auth"
-            className="rounded-full bg-black px-8 py-3 text-lg font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Sign In
-          </Link>
+          {user ? (
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-amber-500 px-8 py-3 text-lg font-medium text-black transition-colors hover:bg-amber-400"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/auth"
+              className="rounded-full bg-black px-8 py-3 text-lg font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Sign In
+            </Link>
+          )}
           <ThemeToggle />
         </div>
       </div>

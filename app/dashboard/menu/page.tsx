@@ -9,20 +9,27 @@ import {
   ChefHat,
   DollarSign,
   Image as ImageIcon,
+  X,
 } from "lucide-react";
-
-interface MenuItem {
-  id: number;
-  name: string;
-  description: string;
-  price: string;
-  category: string;
-  image: string;
-  status: "available" | "unavailable";
-}
+import Image from "next/image";
+import { useMenu, MenuItem } from "@/context/MenuContext";
 
 export default function MenuPage() {
+  const { items, addItem, updateItem, deleteItem } = useMenu();
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+
+  // Form State
+  const [formData, setFormData] = useState<Omit<MenuItem, "id">>({
+    name: "",
+    description: "",
+    price: "",
+    category: "starters",
+    image: "",
+    status: "available",
+  });
 
   const categories = [
     { id: "all", name: "All Items" },
@@ -32,73 +39,60 @@ export default function MenuPage() {
     { id: "drinks", name: "Drinks" },
   ];
 
-  const menuItems: MenuItem[] = [
-    {
-      id: 1,
-      name: "Truffle Arancini",
-      description: "Crispy risotto balls with black truffle and mozzarella",
-      price: "$14.00",
-      category: "starters",
-      image:
-        "https://images.unsplash.com/photo-1541529086526-db283c563270?q=80&w=2070&auto=format&fit=crop",
-      status: "available",
-    },
-    {
-      id: 2,
-      name: "Pan-Seared Scallops",
-      description: "Served with cauliflower purée and crispy pancetta",
-      price: "$22.00",
-      category: "starters",
-      image:
-        "https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?q=80&w=2070&auto=format&fit=crop",
-      status: "available",
-    },
-    {
-      id: 3,
-      name: "Wagyu Beef Burger",
-      description: "Brioche bun, aged cheddar, caramelized onions, truffle mayo",
-      price: "$28.00",
-      category: "mains",
-      image:
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1899&auto=format&fit=crop",
-      status: "available",
-    },
-    {
-      id: 4,
-      name: "Lobster Linguine",
-      description: "Fresh pasta, cherry tomatoes, chili, garlic, white wine sauce",
-      price: "$34.00",
-      category: "mains",
-      image:
-        "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?q=80&w=2070&auto=format&fit=crop",
-      status: "available",
-    },
-    {
-      id: 5,
-      name: "Chocolate Fondant",
-      description: "Warm chocolate cake with vanilla ice cream",
-      price: "$12.00",
-      category: "desserts",
-      image:
-        "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?q=80&w=2070&auto=format&fit=crop",
-      status: "unavailable",
-    },
-    {
-      id: 6,
-      name: "Tiramisu",
-      description: "Classic Italian dessert with espresso and mascarpone",
-      price: "$10.00",
-      category: "desserts",
-      image:
-        "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?q=80&w=2070&auto=format&fit=crop",
-      status: "available",
-    },
-  ];
+  const filteredItems = items.filter((item) => {
+    const matchesCategory =
+      selectedCategory === "all" || item.category === selectedCategory;
+    const matchesSearch = item.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
-  const filteredItems =
-    selectedCategory === "all"
-      ? menuItems
-      : menuItems.filter((item) => item.category === selectedCategory);
+  const handleOpenModal = (item?: MenuItem) => {
+    if (item) {
+      setEditingItem(item);
+      setFormData({
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        category: item.category,
+        image: item.image,
+        status: item.status,
+      });
+    } else {
+      setEditingItem(null);
+      setFormData({
+        name: "",
+        description: "",
+        price: "",
+        category: "starters",
+        image: "",
+        status: "available",
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingItem(null);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingItem) {
+      updateItem(editingItem.id, formData);
+    } else {
+      addItem(formData);
+    }
+    handleCloseModal();
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to delete this item?")) {
+      deleteItem(id);
+    }
+  };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -112,7 +106,10 @@ export default function MenuPage() {
             Add, edit, and manage your restaurant menu items
           </p>
         </div>
-        <button className="flex items-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400">
+        <button
+          onClick={() => handleOpenModal()}
+          className="flex items-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
+        >
           <Plus size={20} />
           Add New Item
         </button>
@@ -128,6 +125,8 @@ export default function MenuPage() {
           <input
             type="text"
             placeholder="Search menu items..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-10 pr-4 text-sm text-black placeholder:text-zinc-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-zinc-900 dark:text-white"
           />
         </div>
@@ -137,11 +136,10 @@ export default function MenuPage() {
             <button
               key={category.id}
               onClick={() => setSelectedCategory(category.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                selectedCategory === category.id
-                  ? "border-amber-500 bg-amber-500 text-black"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"
-              }`}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${selectedCategory === category.id
+                ? "border-amber-500 bg-amber-500 text-black"
+                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                }`}
             >
               {category.name}
             </button>
@@ -158,18 +156,24 @@ export default function MenuPage() {
           >
             {/* Image */}
             <div className="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-              />
+              {item.image ? (
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  className="object-cover transition-transform duration-300 group-hover:scale-110"
+                  fill
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                  <ImageIcon size={32} />
+                </div>
+              )}
               <div className="absolute right-3 top-3">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    item.status === "available"
-                      ? "bg-green-500/90 text-white"
-                      : "bg-red-500/90 text-white"
-                  }`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "available"
+                    ? "bg-green-500/90 text-white"
+                    : "bg-red-500/90 text-white"
+                    }`}
                 >
                   {item.status === "available" ? "Available" : "Unavailable"}
                 </span>
@@ -183,7 +187,7 @@ export default function MenuPage() {
                   <h3 className="text-lg font-semibold text-black dark:text-white">
                     {item.name}
                   </h3>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {item.description}
                   </p>
                 </div>
@@ -202,11 +206,17 @@ export default function MenuPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 py-2 text-sm font-medium text-black transition-colors hover:bg-zinc-100 dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
+                <button
+                  onClick={() => handleOpenModal(item)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 py-2 text-sm font-medium text-black transition-colors hover:bg-zinc-100 dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+                >
                   <Edit size={16} />
                   Edit
                 </button>
-                <button className="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400 dark:hover:bg-red-900/50">
+                <button
+                  onClick={() => handleDelete(item.id)}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400 dark:hover:bg-red-900/50"
+                >
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -227,6 +237,143 @@ export default function MenuPage() {
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
             Try adjusting your search or filter criteria
           </p>
+        </div>
+      )}
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900 max-h-[90vh] overflow-y-auto">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-2xl font-bold text-black dark:text-white">
+                {editingItem ? "Edit Item" : "Add New Item"}
+              </h2>
+              <button
+                onClick={handleCloseModal}
+                className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  Description
+                </label>
+                <textarea
+                  required
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                  rows={3}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Price
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="$0.00"
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData({ ...formData, price: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    Category
+                  </label>
+                  <select
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                  >
+                    <option value="starters">Starters</option>
+                    <option value="mains">Mains</option>
+                    <option value="desserts">Desserts</option>
+                    <option value="drinks">Drinks</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  Image URL
+                </label>
+                <input
+                  type="url"
+                  required
+                  placeholder="https://..."
+                  value={formData.image}
+                  onChange={(e) =>
+                    setFormData({ ...formData, image: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      status: e.target.value as "available" | "unavailable",
+                    })
+                  }
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-black focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-zinc-800 dark:text-white"
+                >
+                  <option value="available">Available</option>
+                  <option value="unavailable">Unavailable</option>
+                </select>
+              </div>
+
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  className="flex-1 rounded-lg border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 rounded-lg bg-amber-500 px-4 py-2 font-medium text-black hover:bg-amber-400"
+                >
+                  {editingItem ? "Save Changes" : "Add Item"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

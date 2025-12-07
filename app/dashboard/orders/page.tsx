@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   Search,
   Filter,
@@ -11,79 +13,65 @@ import {
 } from "lucide-react";
 
 interface Order {
-  id: string;
+  id: number;
   customer: string;
   email: string;
   items: number;
   total: string;
-  status: "pending" | "preparing" | "completed" | "cancelled";
+  status: "pending" | "preparing" | "completed" | "cancelled" | "ready";
   date: string;
   time: string;
 }
 
 export default function OrdersPage() {
-  const orders: Order[] = [
-    {
-      id: "ORD-2453",
-      customer: "John Smith",
-      email: "john.smith@email.com",
-      items: 3,
-      total: "$87.00",
-      status: "completed",
-      date: "2024-01-15",
-      time: "5 mins ago",
-    },
-    {
-      id: "ORD-2452",
-      customer: "Sarah Johnson",
-      email: "sarah.j@email.com",
-      items: 2,
-      total: "$64.00",
-      status: "preparing",
-      date: "2024-01-15",
-      time: "12 mins ago",
-    },
-    {
-      id: "ORD-2451",
-      customer: "Michael Brown",
-      email: "m.brown@email.com",
-      items: 5,
-      total: "$142.00",
-      status: "pending",
-      date: "2024-01-15",
-      time: "18 mins ago",
-    },
-    {
-      id: "ORD-2450",
-      customer: "Emily Davis",
-      email: "emily.davis@email.com",
-      items: 1,
-      total: "$28.00",
-      status: "completed",
-      date: "2024-01-15",
-      time: "25 mins ago",
-    },
-    {
-      id: "ORD-2449",
-      customer: "David Wilson",
-      email: "d.wilson@email.com",
-      items: 4,
-      total: "$115.00",
-      status: "cancelled",
-      date: "2024-01-15",
-      time: "32 mins ago",
-    },
-    {
-      id: "ORD-2448",
-      customer: "Lisa Anderson",
-      email: "l.anderson@email.com",
-      items: 2,
-      total: "$56.00",
-      status: "completed",
-      date: "2024-01-15",
-      time: "45 mins ago",
-    },
-  ];
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("*, order_items(count)")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (data) {
+          const formattedOrders: Order[] = data.map((item: any) => {
+            const date = new Date(item.created_at);
+            const now = new Date();
+            const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+
+            let timeString = diffInMinutes < 60
+              ? `${diffInMinutes} mins ago`
+              : diffInMinutes < 1440
+                ? `${Math.floor(diffInMinutes / 60)} hours ago`
+                : date.toLocaleDateString();
+
+            return {
+              id: item.id,
+              customer: "Guest User", // Schema doesn't have name linked yet if null user
+              email: "N/A", // Schema doesn't joined user email yet
+              items: item.order_items[0]?.count || 0,
+              total: `$${item.total_amount}`,
+              status: item.status,
+              date: date.toISOString().split('T')[0],
+              time: timeString
+            };
+          });
+          setOrders(formattedOrders);
+        }
+      } catch (error) {
+        console.error("Error fetching orders:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
 
   const getStatusBadge = (status: Order["status"]) => {
     const statusConfig = {
@@ -96,6 +84,11 @@ export default function OrdersPage() {
         bg: "bg-blue-500/10",
         text: "text-blue-600 dark:text-blue-400",
         icon: <Clock size={14} />,
+      },
+      ready: {
+        bg: "bg-purple-500/10",
+        text: "text-purple-600 dark:text-purple-400",
+        icon: <CheckCircle size={14} />,
       },
       completed: {
         bg: "bg-green-500/10",
@@ -113,9 +106,9 @@ export default function OrdersPage() {
 
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${config.bg} ${config.text}`}
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${config?.bg || "bg-gray-100"} ${config?.text || "text-gray-600"}`}
       >
-        {config.icon}
+        {config?.icon}
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     );
@@ -194,7 +187,7 @@ export default function OrdersPage() {
                   className="border-b border-zinc-200 transition-colors hover:bg-zinc-50 dark:border-white/5 dark:hover:bg-zinc-900"
                 >
                   <td className="px-6 py-4 text-sm font-medium text-black dark:text-white">
-                    {order.id}
+                    #{order.id}
                   </td>
                   <td className="px-6 py-4">
                     <div>
@@ -224,30 +217,36 @@ export default function OrdersPage() {
                   </td>
                 </tr>
               ))}
+              {orders.length === 0 && !isLoading && (
+                <tr>
+                  <td colSpan={7} className="text-center py-8 text-zinc-500">
+                    No orders found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
 
-        {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-zinc-200 px-6 py-4 dark:border-white/10">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Showing 1 to 6 of 6 orders
-          </p>
-          <div className="flex gap-2">
-            <button className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800">
-              Previous
-            </button>
-            <button className="rounded-lg border border-zinc-200 bg-amber-500 px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-amber-400">
-              1
-            </button>
-            <button className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800">
-              2
-            </button>
-            <button className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800">
-              Next
-            </button>
+        {/* Pagination (Simplified for now) */}
+        {orders.length > 0 && (
+          <div className="flex items-center justify-between border-t border-zinc-200 px-6 py-4 dark:border-white/10">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Showing {orders.length} orders
+            </p>
+            <div className="flex gap-2">
+              <button className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800" disabled>
+                Previous
+              </button>
+              <button className="rounded-lg border border-zinc-200 bg-amber-500 px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-amber-400">
+                1
+              </button>
+              <button className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                Next
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

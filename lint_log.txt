@@ -1,0 +1,70 @@
+
+> resturant_xxx@0.1.0 lint
+> eslint
+
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\app\cart\page.tsx
+   6:8   warning  'Image' is defined but never used                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  21:41  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                          react/no-unescaped-entities
+  49:41  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\app\contact\page.tsx
+  9:71  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\app\dashboard\menu\page.tsx
+  159:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\app\dashboard\settings\page.tsx
+  12:3  warning  'Globe' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\components\AuthForm.tsx
+  25:18  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\components\Menu.tsx
+   3:8   warning  'Image' is defined but never used                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  59:33  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\components\Story.tsx
+  25:101  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\context\CartContext.tsx
+  33:17  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\context\CartContext.tsx:33:17
+  31 |         if (savedCart) {
+  32 |             try {
+> 33 |                 setItems(JSON.parse(savedCart));
+     |                 ^^^^^^^^ Avoid calling setState() directly within an effect
+  34 |             } catch (e) {
+  35 |                 console.error("Failed to parse cart from local storage", e);
+  36 |             }  react-hooks/set-state-in-effect
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\context\MenuContext.tsx
+  95:17  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\context\MenuContext.tsx:95:17
+  93 |         if (savedItems) {
+  94 |             try {
+> 95 |                 setItems(JSON.parse(savedItems));
+     |                 ^^^^^^^^ Avoid calling setState() directly within an effect
+  96 |             } catch (e) {
+  97 |                 console.error("Failed to parse menu items from local storage", e);
+  98 |             }  react-hooks/set-state-in-effect
+
+C:\Users\basta1297\Desktop\NextProjects\Resturant Website\resturant_xxx\lib\supabase\middleware.ts
+  18:58  warning  'options' is defined but never used  @typescript-eslint/no-unused-vars
+
+ظ£û 13 problems (5 errors, 8 warnings)
+
