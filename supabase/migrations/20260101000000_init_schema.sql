@@ -20,7 +20,7 @@ create table if not exists public.reservations (
   reservation_date date not null,
   reservation_time time not null,
   party_size integer not null check (party_size > 0),
-  status text check (status in ('pending', 'confirmed', 'cancelled')) default 'pending',
+  status text check (status in ('pending', 'confirmed', 'cancelled', 'completed')) default 'pending',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 

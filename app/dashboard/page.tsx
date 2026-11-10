@@ -199,19 +199,19 @@ export default function Dashboard() {
       rating: 4.9,
     },
     {
-      name: "Lobster Linguine",
+      name: "Seafood Linguine",
       orders: 67,
       revenue: "$2,278",
       rating: 4.8,
     },
     {
-      name: "Truffle Arancini",
+      name: "Antipasti Board",
       orders: 124,
       revenue: "$1,736",
       rating: 4.7,
     },
     {
-      name: "Pan-Seared Scallops",
+      name: "Pan-Roasted Salmon",
       orders: 53,
       revenue: "$1,166",
       rating: 4.9,

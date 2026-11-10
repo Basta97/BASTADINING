@@ -2,6 +2,10 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/database.types";
+
+type MenuItemRow = Database["public"]["Tables"]["menu_items"]["Row"];
+type MenuItemUpdate = Database["public"]["Tables"]["menu_items"]["Update"];
 
 export interface MenuItem {
     id: number;
@@ -41,11 +45,11 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
                 // Map DB snake_case to frontend camelCase if needed, or update types. 
                 // Our schema uses snake_case keys like image_url.
                 // We need to map them to the MenuItem interface.
-                const formattedItems: MenuItem[] = data.map((item: any) => ({
+                const formattedItems: MenuItem[] = data.map((item: MenuItemRow) => ({
                     id: item.id,
                     name: item.name,
                     description: item.description || "",
-                    price: `$${item.price}`, // Basic formatting, ideally handle as number
+                    price: `$${Number(item.price).toFixed(2)}`,
                     category: item.category,
                     image: item.image_url || "",
                     status: item.status as "available" | "unavailable",
@@ -104,7 +108,7 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
                     id: data.id,
                     name: data.name,
                     description: data.description || "",
-                    price: `$${data.price}`,
+                    price: `$${Number(data.price).toFixed(2)}`,
                     category: data.category,
                     image: data.image_url || "",
                     status: data.status as "available" | "unavailable"
@@ -125,7 +129,7 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
         );
 
         try {
-            const updates: any = {};
+            const updates: MenuItemUpdate = {};
             if (updatedFields.name) updates.name = updatedFields.name;
             if (updatedFields.description) updates.description = updatedFields.description;
             if (updatedFields.price) updates.price = parseFloat(updatedFields.price.replace('$', ''));

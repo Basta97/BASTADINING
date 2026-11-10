@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/database.types";
 import {
   Calendar,
   Clock,
@@ -16,6 +17,8 @@ import {
   Plus,
   Eye,
 } from "lucide-react";
+
+type ReservationRow = Database["public"]["Tables"]["reservations"]["Row"];
 
 interface Reservation {
   id: number;
@@ -47,7 +50,7 @@ export default function ReservationsPage() {
         if (error) throw error;
 
         if (data) {
-          const formattedReservations: Reservation[] = data.map((item: any) => ({
+          const formattedReservations: Reservation[] = data.map((item: ReservationRow) => ({
             id: item.id,
             customerName: item.full_name,
             email: item.email,

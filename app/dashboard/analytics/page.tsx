@@ -128,15 +128,15 @@ export default function AnalyticsPage() {
       revenue: "$9,576",
       trend: "up",
     },
-    { name: "Lobster Linguine", orders: 289, revenue: "$9,826", trend: "up" },
+    { name: "Seafood Linguine", orders: 289, revenue: "$9,826", trend: "up" },
     {
-      name: "Truffle Arancini",
+      name: "Antipasti Board",
       orders: 456,
       revenue: "$6,384",
       trend: "down",
     },
     {
-      name: "Pan-Seared Scallops",
+      name: "Pan-Roasted Salmon",
       orders: 198,
       revenue: "$4,356",
       trend: "up",

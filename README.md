@@ -33,46 +33,39 @@ A modern, responsive restaurant website built with Next.js 16, Tailwind CSS, and
 ### Prerequisites
 
 - Node.js (v18+)
-- A Supabase project
+- Optional: a Supabase project (or the Supabase CLI + Docker for a local one)
 
 ### Installation
 
-1. Clone the repository:
+1. Clone the repository and install dependencies:
    ```bash
    git clone https://github.com/Basta97/BASTADINING.git
-   cd resturant_xxx
-   ```
-
-2. Install dependencies:
-   ```bash
+   cd BASTADINING
    npm install
    ```
 
-3. Configure Environment Variables:
-   Create a `.env.local` file in the root directory:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
+2. Choose how to run it:
 
-4. Database Setup:
-   - Run the contents of `schema.sql` in your Supabase SQL Editor to create tables and RLS policies.
-   - Run the contents of `seed.sql` to populate initial data.
-   - Run `update_policies.sql` to enable admin write access.
-
-5. Run the development server:
+   **Option A: Demo mode (no Supabase, no credentials).** Just start the app:
    ```bash
    npm run dev
    ```
+   When `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are not set (or `NEXT_PUBLIC_DEMO_MODE=true`), the app runs against built-in demo data: 33 menu items with photos, 14 reservations and 16 orders (all fake names, emails and phones; see `lib/demo/seed-data.ts`). On `/auth`, sign in with **any email and a password of 6+ characters** to open the dashboard. Demo data lives in memory, so changes (adding or deleting menu items) reset on page reload.
 
-6. Open [http://localhost:3000](http://localhost:3000) to view the application.
+   **Option B: Real Supabase.** Copy `.env.example` to `.env.local` and fill in your project's URL and anon key, then set up the database:
+   - Local (Supabase CLI + Docker): `supabase start && supabase db reset` applies `supabase/migrations/*` and loads `supabase/seed.sql`.
+   - Hosted project: run the migration files in `supabase/migrations/` (in order) and then `supabase/seed.sql` in the SQL editor.
+   - Create a user (sign up on `/auth`) to access the dashboard. Any signed-in user can manage the dashboard, so tighten the policies in `supabase/migrations/20260101000100_dashboard_policies.sql` before real use.
+
+3. Open [http://localhost:3000](http://localhost:3000).
 
 ## Project Structure
 
 - `/app`: App Router pages (public headers `/`, `/menu`, `/dashboard` protected routes).
 - `/components`: Reusable UI components (Navbar, Hero, Menu, etc.).
 - `/context`: Global state (MenuContext, CartContext).
-- `/lib`: Supabase client/server utilities and types.
+- `/lib`: Supabase client/server utilities and types; `lib/demo` holds the demo-mode data and client.
+- `/supabase`: migrations, `seed.sql` and CLI config.
 - `/public`: Static assets.
 
 ## License

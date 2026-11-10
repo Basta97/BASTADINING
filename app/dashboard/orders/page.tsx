@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/database.types";
 import {
   Search,
   Filter,
@@ -11,6 +12,10 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
+
+type OrderRow = Database["public"]["Tables"]["orders"]["Row"] & {
+  order_items: { count: number }[];
+};
 
 interface Order {
   id: number;
@@ -39,12 +44,12 @@ export default function OrdersPage() {
         if (error) throw error;
 
         if (data) {
-          const formattedOrders: Order[] = data.map((item: any) => {
+          const formattedOrders: Order[] = data.map((item: OrderRow) => {
             const date = new Date(item.created_at);
             const now = new Date();
             const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
 
-            let timeString = diffInMinutes < 60
+            const timeString = diffInMinutes < 60
               ? `${diffInMinutes} mins ago`
               : diffInMinutes < 1440
                 ? `${Math.floor(diffInMinutes / 60)} hours ago`
@@ -55,8 +60,8 @@ export default function OrdersPage() {
               customer: "Guest User", // Schema doesn't have name linked yet if null user
               email: "N/A", // Schema doesn't joined user email yet
               items: item.order_items[0]?.count || 0,
-              total: `$${item.total_amount}`,
-              status: item.status,
+              total: `$${Number(item.total_amount).toFixed(2)}`,
+              status: item.status ?? "pending",
               date: date.toISOString().split('T')[0],
               time: timeString
             };

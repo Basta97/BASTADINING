@@ -51,7 +51,7 @@ export interface Database {
                     reservation_date: string
                     reservation_time: string
                     party_size: number
-                    status: 'pending' | 'confirmed' | 'cancelled' | null
+                    status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | null
                     created_at: string
                 }
                 Insert: {
@@ -63,7 +63,7 @@ export interface Database {
                     reservation_date: string
                     reservation_time: string
                     party_size: number
-                    status?: 'pending' | 'confirmed' | 'cancelled' | null
+                    status?: 'pending' | 'confirmed' | 'cancelled' | 'completed' | null
                     created_at?: string
                 }
                 Update: {
@@ -75,7 +75,7 @@ export interface Database {
                     reservation_date?: string
                     reservation_time?: string
                     party_size?: number
-                    status?: 'pending' | 'confirmed' | 'cancelled' | null
+                    status?: 'pending' | 'confirmed' | 'cancelled' | 'completed' | null
                     created_at?: string
                 }
             }

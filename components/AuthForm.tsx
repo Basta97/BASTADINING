@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { login, signup } from "@/app/auth/actions";
+import { isDemoMode } from "@/lib/supabase/config";
 
 export function AuthForm() {
     const [isLogin, setIsLogin] = useState(true);
@@ -41,6 +42,13 @@ export function AuthForm() {
                         : "Join us for an exclusive dining experience"}
                 </p>
             </div>
+
+            {isDemoMode && (
+                <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-300">
+                    Demo mode: no Supabase project is connected. Sign in with any email
+                    and a password of 6+ characters to explore the dashboard.
+                </p>
+            )}
 
             <form className="space-y-4" action={handleSubmit}>
                 {!isLogin && (

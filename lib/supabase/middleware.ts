@@ -1,7 +1,18 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { DEMO_COOKIE, isDemoMode } from '@/lib/supabase/config'
 
 export async function updateSession(request: NextRequest) {
+    if (isDemoMode) {
+        // Demo mode: the "session" is a cookie set by the demo auth actions.
+        if (!request.cookies.get(DEMO_COOKIE) && request.nextUrl.pathname.startsWith('/dashboard')) {
+            const url = request.nextUrl.clone()
+            url.pathname = '/auth'
+            return NextResponse.redirect(url)
+        }
+        return NextResponse.next({ request })
+    }
+
     let supabaseResponse = NextResponse.next({
         request,
     })
